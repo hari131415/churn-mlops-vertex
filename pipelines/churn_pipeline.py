@@ -29,12 +29,12 @@ def churn_pipeline(
 ):
     data = extract_data(
         project=project, source_table=source_table, baseline_table=baseline_table
-    ).set_display_name("extract-and-split")
+    ).set_display_name("extract-and-split").set_cpu_limit("2").set_memory_limit("8G")
 
     trained = (
         train_model(train_data=data.outputs["train_data"])
         .set_display_name("train-xgboost")
-        .set_cpu_limit("4")
+        .set_cpu_limit("2")
         .set_memory_limit("8G")
     )
 
@@ -44,7 +44,7 @@ def churn_pipeline(
         model_display_name=model_display_name,
         model=trained.outputs["model"],
         test_data=data.outputs["test_data"],
-    ).set_display_name("evaluate-and-gate")
+    ).set_display_name("evaluate-and-gate").set_cpu_limit("2").set_memory_limit("8G")
 
     with dsl.If(evaluation.outputs["Output"] == "pass", name="gate-passed"):
         register_model(
@@ -53,7 +53,7 @@ def churn_pipeline(
             model_display_name=model_display_name,
             git_sha=git_sha,
             model=trained.outputs["model"],
-        ).set_display_name("register-challenger")
+        ).set_display_name("register-challenger").set_cpu_limit("2").set_memory_limit("8G")
 
 
 def compile_pipeline(path: str = PIPELINE_SPEC) -> str:
