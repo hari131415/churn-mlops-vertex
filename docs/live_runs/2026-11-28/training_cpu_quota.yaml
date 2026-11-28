@@ -1,0 +1,13 @@
+createTime: '2026-11-28T21:42:50.445534996Z'
+dimensions:
+  region: us-central1
+etag: R2EkbdN4gAm7ER8o-cue_0RvQmgjJDq4_92XI4FAdJA
+name: projects/churn-mlops-1128-936/locations/global/quotaPreferences/6359f23e-d84c-4aaa-b409-149902dd7387
+quotaConfig:
+  grantedValue: '1'
+  preferredValue: '8'
+  stateDetail: We cannot grant the preferred quota '8' for limit 'CustomModelTrainingCPUsPerProjectPerRegion'  in
+    service 'aiplatform.googleapis.com' at this moment. '1' was granted.
+quotaId: CustomModelTrainingCPUsPerProjectPerRegion
+service: aiplatform.googleapis.com
+updateTime: '2026-11-28T21:52:19.086460432Z'

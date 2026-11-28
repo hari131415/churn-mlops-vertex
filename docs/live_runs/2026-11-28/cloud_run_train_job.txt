@@ -1,0 +1,21 @@
+2026-11-28 22:18:08,595 INFO loaded 7043 rows from BigQuery
+2026-11-28 22:18:12,386 INFO train 5634 rows, test 1409 rows, baseline written
+2026-11-28 22:18:12,903 INFO early stopping at iteration 78
+2026-11-28 22:18:13,290 INFO eval: {'roc_auc': 0.8363, 'pr_auc': 0.6686, 'brier': 0.1664, 'precision_at_threshold': 0.5303, 'recall_at_threshold': 0.7246, 'f1_at_threshold': 0.6124, 'positive_rate': 0.3627, 'n': 1409}
+{
+  "metrics": {
+    "roc_auc": 0.8363210106176858,
+    "pr_auc": 0.6685699453610459,
+    "brier": 0.1664273887872696,
+    "precision_at_threshold": 0.5303326810176126,
+    "recall_at_threshold": 0.7245989304812834,
+    "f1_at_threshold": 0.6124293785310735,
+    "positive_rate": 0.36266855926188785,
+    "n": 1409
+  },
+  "champion": null,
+  "gate": "PASS"
+}
+2026-11-28 22:18:17,989 INFO saved model to /tmp/tmpp690g814
+2026-11-28 22:20:28,182 INFO uploaded projects/370865783747/locations/us-central1/models/4551090283353210880 version 1
+Container called exit(0).

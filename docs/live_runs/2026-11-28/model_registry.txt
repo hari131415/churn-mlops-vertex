@@ -1,0 +1,6 @@
+Getting versions for projects/370865783747/locations/us-central1/models/4551090283353210880
+version 1 aliases ['challenger', 'default'] created 2026-11-28 22:18:18.720452+00:00
+labels {'pr_auc': '0_6686', 'roc_auc': '0_8363', 'git_sha': '911064f4ff2e'}
+description roc_auc=0.8363 pr_auc=0.6686
+artifact gs://churn-mlops-1128-936-churn/models/911064f4ff2e
+model uri: gs://churn-mlops-1128-936-churn/models/911064f4ff2e

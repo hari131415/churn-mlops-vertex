@@ -59,12 +59,13 @@ against the exact rows the model was trained on (`training_baseline`, written by
 pipeline's extract step).
 
 **Threshold choice.** `scale_pos_weight` pushes probabilities up, so 0.5 isn't a
-natural cut-off. 0.55 gave the best F1 on the holdout; recall is what the retention
-team cares about, so the gate also enforces a recall floor.
+natural cut-off. 0.55 gave the best F1 on the holdout. Missing a churner costs more
+than a false alarm, so the gate also enforces a recall floor.
 
 ## Results
 
-Holdout set (20%, stratified, 1,409 customers), production config:
+Holdout set (20%, stratified, 1,409 customers), production config
+(`random_state: 42`), from `make train` on the CSV:
 
 | Metric | Value |
 |---|---|
@@ -76,6 +77,45 @@ Holdout set (20%, stratified, 1,409 customers), production config:
 
 Roughly in line with published results on this dataset. Anything above ~0.90 ROC-AUC
 on it usually means leakage, and there's a test that fails if that happens.
+
+## Live run on GCP
+
+Run on 2026-11-28 in a new GCP project, commit `911064f` plus the two changes
+below. Raw outputs are in `docs/live_runs/2026-11-28/`.
+
+| Step | Result |
+|---|---|
+| Local `make train` (CSV) | ROC-AUC 0.847, PR-AUC 0.657, recall 0.75, precision 0.55, Brier 0.165; gate PASS |
+| BigQuery load | 7,043 rows into `churn.telco_customers_raw`, feature view and `prediction_log` created |
+| Images | pipeline + serving images built with Cloud Build and pushed to Artifact Registry |
+| Vertex AI pipeline | **failed** twice in `extract-data`: `RESOURCE_EXHAUSTED` on `custom_model_training_cpus` (see below) |
+| Train / gate / register | ran as a Cloud Run job (`python -m churn.job`): ROC-AUC 0.836, PR-AUC 0.669, recall 0.72, precision 0.53, Brier 0.166; gate PASS; registered as version 1 `challenger` |
+| Cloud Run | `churn-service` revision `churn-service-00001-wwk`, private; `/health` ok, smoke test ok (smoke-high 0.889, smoke-low 0.045) |
+| Traffic | 500 customers from the dataset in 10 batches of 50: all 200, p50 83 ms / p95 236 ms per batch |
+| `prediction_log` | 502 rows in BigQuery (500 + 2 smoke) within 2 s of the requests |
+| Promotion | version 1 moved to `champion` with `scripts/promote.py` |
+| Model Monitoring v2 | monitor and daily 06:00 schedule created; ad-hoc job partially succeeded: feature drift ran, prediction drift failed with "No data detected" |
+
+What the run found:
+
+- **Vertex training quota.** Pipeline steps without resource limits get a 4 vCPU
+  machine, and a new project's `custom_model_training_cpus` in us-central1 was
+  below that. Steps now request 2 vCPU / 8 GB. A quota increase to 8 was
+  granted at 1 vCPU, which no step fits on, so training ran through
+  `src/churn/job.py` as a Cloud Run job. It calls the same `churn.*` functions as
+  the pipeline components, writes the same `training_baseline` table and
+  registers the same way, so deploy, promote and monitoring are unchanged. The
+  Vertex pipeline itself has not completed a live run yet.
+- **Holdout depends on row order.** The job's holdout metrics (0.836) differ from
+  the CSV run (0.847) because BigQuery returns rows in a different order, so the
+  same `random_state` picks a different 20%. Both clear the gate. Sorting by
+  `customer_id` before the split would make them match.
+- **Probabilities run high.** Mean predicted churn probability on the 500 served
+  customers was 0.42 against an actual churn rate of 0.29, which is the
+  `scale_pos_weight` effect noted above. Calibration is first in the next steps.
+- **Prediction drift needs a prediction baseline.** `training_baseline` has
+  features and labels but no `churn_probability`, so the prediction-output
+  objective had nothing to compare against. Feature drift works as designed.
 
 ## Running locally
 
@@ -130,6 +170,17 @@ PIPELINE_IMAGE=us-central1-docker.pkg.dev/$GCP_PROJECT/churn/pipeline:<tag> \
   python -m pipelines.churn_pipeline --project $GCP_PROJECT --git-sha $(git rev-parse HEAD) --wait
 ```
 
+If the project has no Vertex custom-training quota, the same train / gate /
+register steps run as a Cloud Run job from the pipeline image:
+
+```bash
+gcloud run jobs deploy churn-train --image $PIPELINE_IMAGE --region us-central1 \
+  --service-account $PIPELINE_SA --command python \
+  --args=-m,churn.job,--project,$GCP_PROJECT,--git-sha,$(git rev-parse HEAD) \
+  --cpu 2 --memory 4Gi --max-retries 0
+gcloud run jobs execute churn-train --region us-central1 --wait
+```
+
 ## Config
 
 Everything tunable is in `configs/config.yaml`: feature lists, XGBoost params,
@@ -138,6 +189,9 @@ environment, and `CHURN_CONFIG` points at a different file if needed.
 
 ## Things I'd do next
 
+- Write the model's scores on the training rows into `training_baseline`, so the
+  prediction-drift objective has a baseline
+- Sort by `customer_id` before splitting, so the holdout doesn't depend on source row order
 - Pull ground-truth labels back into `prediction_log` once the churn window closes, so
   monitoring can track actual performance and not just drift
 - Calibrate probabilities (isotonic on a held-out slice). The risk bands would

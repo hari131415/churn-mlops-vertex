@@ -1,0 +1,1 @@
+churn-service-00001-wwk	us-central1-docker.pkg.dev/churn-mlops-1128-936/churn/serving:911064f4ff2e

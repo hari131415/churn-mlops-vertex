@@ -1,0 +1,13 @@
+INFO:__main__:scheduled projects/370865783747/locations/us-central1/schedules/43006297808830464 (0 6 * * *)
+INFO:vertexai.resources.preview.ml_monitoring.model_monitors:Creating ModelMonitoringJob
+Traceback (most recent call last):
+RuntimeError: ModelMonitoringJob resource has not been created.
+INFO:vertexai.resources.preview.ml_monitoring.model_monitors:ModelMonitoringJob created. Resource name: projects/370865783747/locations/us-central1/modelMonitors/8557943201678229504/modelMonitoringJobs/3720678079161434112
+INFO:vertexai.resources.preview.ml_monitoring.model_monitors:To use this ModelMonitoringJob in another session:
+INFO:vertexai.resources.preview.ml_monitoring.model_monitors:model_monitoring_job = aiplatform.ModelMonitoringJob('projects/370865783747/locations/us-central1/modelMonitors/8557943201678229504/modelMonitoringJobs/3720678079161434112')
+WARNING:vertexai.resources.preview.ml_monitoring.model_monitors:Job partially succeeded:
+PREDICTION_OUTPUT_DRIFT: code: 5
+message: "Monitoring objective PREDICTION_OUTPUT_DRIFT execution failed, error: [No data detected or no stats are generated.]."
+
+RAW_FEATURE_DRIFT: 
+

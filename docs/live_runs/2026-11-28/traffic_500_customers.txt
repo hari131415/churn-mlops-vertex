@@ -1,0 +1,6 @@
+batches: 10 status codes: [200]
+customers scored: 500
+batch of 50 latency ms: p50 83  p95 236  max 281
+served model version: 20261128-221817
+mean churn probability 0.424, actual churn rate in sample 0.290
+ROC-AUC of served predictions vs known labels (these 500 include training rows, so optimistic): 0.867

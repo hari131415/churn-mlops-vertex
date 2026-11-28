@@ -1,0 +1,13 @@
+{
+  "metrics": {
+    "roc_auc": 0.846529230928208,
+    "pr_auc": 0.6566103845541365,
+    "brier": 0.1646042764186859,
+    "precision_at_threshold": 0.5546719681908548,
+    "recall_at_threshold": 0.7459893048128342,
+    "f1_at_threshold": 0.636259977194983,
+    "positive_rate": 0.3569907735982967,
+    "n": 1409
+  },
+  "gate": "PASS"
+}

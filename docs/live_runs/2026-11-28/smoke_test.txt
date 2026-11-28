@@ -1,0 +1,4 @@
+GET https://churn-service-shuazxhtrq-uc.a.run.app/health
+{"status":"ok","model_version":"20261128-221817"}POST https://churn-service-shuazxhtrq-uc.a.run.app/predict
+{"model_version":"20261128-221817","predictions":[{"customer_id":"smoke-high","churn_probability":0.88921,"will_churn":true,"risk_band":"high"},{"customer_id":"smoke-low","churn_probability":0.04468,"will_churn":false,"risk_band":"low"}]}
+ok

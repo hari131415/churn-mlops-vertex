@@ -22,7 +22,7 @@ Monitoring compares the last 24h of requests to the training rows.
    (Model Registry → telco-churn-xgb → Monitor). Note the feature(s) and the distance.
 2. **Is it real or a pipeline issue?** Run query 3 in `incident_queries.sql`. Nulls,
    zeros or impossible combinations usually mean an upstream caller changed, not
-   the customer base. Check with the calling team before touching the model.
+   the customer base. Check with whoever owns that caller before touching the model.
 3. **Did scores move?** Run query 1. If `mean_score` and `flagged_rate` are stable,
    the drift isn't affecting decisions yet; log it and keep watching.
 4. **Look at the mix.** Query 2 with the flagged feature. A real business shift

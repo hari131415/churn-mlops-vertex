@@ -1,0 +1,10 @@
+job: projects/370865783747/locations/us-central1/pipelineJobs/telco-churn-training-20261128205626
+state: PIPELINE_STATE_FAILED
+created: 2026-11-28 20:56:27.436195+00:00 ended: 2026-11-28 20:59:36.917631+00:00
+task train-model                  NOT_TRIGGERED None -> 2026-11-28 20:59:36.621349+00:00
+task evaluate-model               NOT_TRIGGERED None -> 2026-11-28 20:59:36.642848+00:00
+task telco-churn-training-20261128205626 FAILED       2026-11-28 20:56:28.630703+00:00 -> 2026-11-28 20:59:36.905883+00:00
+   error:  The DAG failed because some tasks failed. The failed tasks are: [extract-data].
+task extract-data                 FAILED       2026-11-28 20:56:29.183567+00:00 -> 2026-11-28 20:59:36.585372+00:00
+   error: com.google.cloud.ai.platform.common.errors.AiPlatformException: code=RESOURCE_EXHAUSTED, message=The following quota metrics exceed quota limits: aiplatform.googleapis.com/custom_model_training_cpus, cause=null; Failed to handle the pipeline task. Task: Project number: 370865783747, Job id: 125593433669632000, Task id: 2756659767492476928, Task name: extract-data, Task state: DRIVER_SUCCEEDED, Execution name: projects/370865783747/locations/us-central1/metadataStores/default/executions/6316832778801356236
+task condition-1                  NOT_TRIGGERED None -> 2026-11-28 20:59:36.662878+00:00
