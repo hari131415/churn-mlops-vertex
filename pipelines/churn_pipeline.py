@@ -27,9 +27,12 @@ def churn_pipeline(
     model_display_name: str = "telco-churn-xgb",
     git_sha: str = "unknown",
 ):
-    data = extract_data(
-        project=project, source_table=source_table, baseline_table=baseline_table
-    ).set_display_name("extract-and-split").set_cpu_limit("2").set_memory_limit("8G")
+    data = (
+        extract_data(project=project, source_table=source_table, baseline_table=baseline_table)
+        .set_display_name("extract-and-split")
+        .set_cpu_limit("2")
+        .set_memory_limit("8G")
+    )
 
     trained = (
         train_model(train_data=data.outputs["train_data"])
@@ -38,13 +41,18 @@ def churn_pipeline(
         .set_memory_limit("8G")
     )
 
-    evaluation = evaluate_model(
-        project=project,
-        region=region,
-        model_display_name=model_display_name,
-        model=trained.outputs["model"],
-        test_data=data.outputs["test_data"],
-    ).set_display_name("evaluate-and-gate").set_cpu_limit("2").set_memory_limit("8G")
+    evaluation = (
+        evaluate_model(
+            project=project,
+            region=region,
+            model_display_name=model_display_name,
+            model=trained.outputs["model"],
+            test_data=data.outputs["test_data"],
+        )
+        .set_display_name("evaluate-and-gate")
+        .set_cpu_limit("2")
+        .set_memory_limit("8G")
+    )
 
     with dsl.If(evaluation.outputs["Output"] == "pass", name="gate-passed"):
         register_model(
